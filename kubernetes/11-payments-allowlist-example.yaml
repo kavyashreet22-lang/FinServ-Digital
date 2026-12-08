@@ -1,0 +1,34 @@
+# EXAMPLE ONLY: reconcile with approved service dependency matrix and CNI DNS rules.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: payment-api-approved-flows, namespace: payments}
+spec:
+  podSelector:
+    matchLabels: {app: payment-api}
+  policyTypes: [Ingress, Egress]
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels: {finserv.io/domain: platform}
+      podSelector:
+        matchLabels: {app: ingress-gateway}
+    ports: [{protocol: TCP, port: 8443}]
+  - from:
+    - namespaceSelector:
+        matchLabels: {finserv.io/domain: risk}
+      podSelector:
+        matchLabels: {app: risk-engine}
+    ports: [{protocol: TCP, port: 8443}]
+  egress:
+  - to:
+    - namespaceSelector:
+        matchLabels: {finserv.io/domain: accounts}
+      podSelector:
+        matchLabels: {app: account-api}
+    ports: [{protocol: TCP, port: 8443}]
+  - to:
+    - namespaceSelector:
+        matchLabels: {finserv.io/domain: risk}
+      podSelector:
+        matchLabels: {app: risk-engine}
+    ports: [{protocol: TCP, port: 8443}]

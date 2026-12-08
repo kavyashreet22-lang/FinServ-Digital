@@ -1,0 +1,2 @@
+# Vault production checklist
+Run Vault HA on private networking with TLS, KMS/HSM auto-unseal, Kubernetes auth, per-service policies, short TTLs, dynamic DB credentials, audit devices shipped to immutable storage, tested backups and restore. Do not commit root tokens, recovery keys, unseal keys or credentials. Configure a distinct Vault role per service account and namespace. Example policy: `policy-payment-api.hcl`.

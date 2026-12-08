@@ -1,0 +1,25 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata: {name: finserv-restrict-workloads}
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+  - name: secure-container-settings
+    match:
+      any:
+      - resources:
+          kinds: [Pod]
+          namespaces: [payments, accounts, risk, platform]
+    validate:
+      message: "Require non-root, RuntimeDefault seccomp, read-only filesystem and no privilege escalation."
+      pattern:
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile: {type: RuntimeDefault}
+          containers:
+          - securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: {drop: ["ALL"]}

@@ -1,0 +1,2 @@
+# Observability
+Deploy pinned supported versions of Prometheus, Grafana, Loki and OpenTelemetry Collector. Alert on payment error ratio/p95 latency/throughput, queue lag, restarts/OOM, HPA saturation, node pressure, Vault sealed/auth failures, Falco high/critical events and telemetry pipeline gaps. Apply SSO/RBAC and immutable retention for audit logs. Redact PAN, SAD, CVV, PIN, tokens and personal identifiers before telemetry leaves workloads.

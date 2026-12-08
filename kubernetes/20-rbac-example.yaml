@@ -1,0 +1,34 @@
+# Bind these groups to corporate IdP groups; replicate namespace-scoped roles per domain.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: developer, namespace: accounts}
+rules:
+- apiGroups: ["", "apps", "batch"]
+  resources: ["pods", "pods/log", "services", "deployments", "replicasets", "jobs", "cronjobs", "configmaps"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: accounts-developers, namespace: accounts}
+subjects:
+- kind: Group
+  name: finserv:accounts-developers
+  apiGroup: rbac.authorization.k8s.io
+roleRef: {kind: Role, name: developer, apiGroup: rbac.authorization.k8s.io}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: audit-readonly, namespace: payments}
+rules:
+- apiGroups: ["", "apps"]
+  resources: ["pods", "pods/log", "services", "deployments", "events"]
+  verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: auditors, namespace: payments}
+subjects:
+- kind: Group
+  name: finserv:security-auditors
+  apiGroup: rbac.authorization.k8s.io
+roleRef: {kind: Role, name: audit-readonly, apiGroup: rbac.authorization.k8s.io}

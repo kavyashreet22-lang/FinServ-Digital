@@ -1,0 +1,9 @@
+control,owner,evidence,frequency,status
+PCI-1,Network Security,Approved network diagram and segmentation test,Quarterly,PLANNED
+PCI-2,Platform,Node/workload baseline and drift report,Monthly,PLANNED
+PCI-3-4,Data Security,Encryption key inventory and TLS test,Quarterly,PLANNED
+PCI-5-6,AppSec,Malware/vulnerability scans and remediation,Per release,PLANNED
+PCI-7-8,Identity,Access review and MFA evidence,Quarterly,PLANNED
+PCI-10,SOC,Log retention and alert test,Monthly,PLANNED
+PCI-11,AppSec,Penetration and segmentation test,Annual/change
+PCI-12,CISO,Policy, risk and incident exercise evidence,Annual,PLANNED
