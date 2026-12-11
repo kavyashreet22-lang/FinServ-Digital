@@ -1,0 +1,23 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: finserv-disallow-privileged
+spec:
+  validationActions:
+    - Deny
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  validations:
+    - message: "Privileged containers are not allowed in FinServ application namespaces."
+      expression: >-
+        !(object.metadata.namespace in ["payments", "accounts", "risk"]) ||
+        (object.spec.containers +
+        object.spec.?initContainers.orValue([]) +
+        object.spec.?ephemeralContainers.orValue([])).all(
+          container,
+          container.?securityContext.?privileged.orValue(false) == false
+        )
