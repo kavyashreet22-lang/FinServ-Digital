@@ -1,8 +1,8 @@
-FROM python:3.12-slim
+FROM python:3.12.16-alpine3.25
 
 WORKDIR /app
 
-RUN useradd --create-home appuser
+RUN adduser -D -h /home/appuser appuser
 
 COPY requirements.txt .
 
@@ -14,4 +14,4 @@ USER appuser
 
 EXPOSE 8080
 
-CMD ["gunicorn", "--workers", "1", "--bind", "0.0.0.0:8080", "app:app"]
+CMD ["opentelemetry-instrument", "gunicorn", "--workers", "1", "--bind", "0.0.0.0:8080", "app:app"]
