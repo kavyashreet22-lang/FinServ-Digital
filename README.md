@@ -3,8 +3,21 @@ Reference implementation scaffold for 20 microservices, 2.4M active users, 180K 
 
 **Compliance disclaimer:** This is not a certification or proof of PCI DSS Level 1 / RBI compliance. Actual compliance requires a scoped environment, operational evidence, testing, legal applicability review and independent assessment (including QSA assessment where applicable).
 
-## Stack
-Kubernetes; four namespaces (`payments`, `accounts`, `risk`, `platform`); CNI-enforced NetworkPolicies; IdP-backed RBAC; HashiCorp Vault; Falco; GitHub Actions; Trivy; Cosign; Prometheus; Grafana; Loki; OpenTelemetry; HPA; Kyverno.
+## Technology Stack
+
+- **Container orchestration:** Kubernetes, Minikube
+- **Network security:** Calico CNI, Kubernetes NetworkPolicies
+- **Access control:** Kubernetes RBAC
+- **Secrets management:** HashiCorp Vault (local development demo)
+- **Runtime security:** Falco detection rules (runtime deployment pending)
+- **CI/CD and scanning:** GitHub Actions workflow, Trivy vulnerability scanning and SBOM generation (successful pipeline validation pending)
+- **Policy enforcement:** Kyverno (policy configured; FinServ workload validation pending)
+- **Metrics and dashboards:** Prometheus, Grafana (configuration prepared)
+- **Log management:** Grafana Loki, Grafana Alloy (configuration prepared)
+- **Distributed tracing:** OpenTelemetry Collector, Grafana Tempo (configuration prepared)
+- **Autoscaling:** Kubernetes HPA (manifest prepared; runtime testing pending)
+
+**Implementation status:** Some components are configured or tested locally, while others remain deployment and validation work. Image signing with Cosign and identity-provider integration are planned enhancements, not completed features.
 
 ## Contents
 - `architecture/`: topology and assumptions
