@@ -1,37 +1,83 @@
 name: secure-build
+
 on:
   pull_request:
   push:
     branches: [main]
+
 permissions:
   contents: read
-  id-token: write
-  packages: write
+
 jobs:
-  scan:
+  filesystem-scan:
+    name: Repository vulnerability scan
     runs-on: ubuntu-latest
+
     steps:
-    - uses: actions/checkout@v4
-    - uses: aquasecurity/trivy-action@0.28.0
-      with:
-        scan-type: fs
-        scan-ref: .
-        severity: CRITICAL,HIGH
-        exit-code: 1
-    - name: Build image
-      run: docker build -t local/finserv:${{ github.sha }} .
-    - name: Scan image
-      uses: aquasecurity/trivy-action@0.28.0
-      with:
-        image-ref: local/finserv:${{ github.sha }}
-        severity: CRITICAL,HIGH
-        exit-code: 1
-    - name: Generate SBOM
-      uses: anchore/sbom-action@v0
-      with:
-        path: .
-        artifact-name: sbom.spdx.json
-        output-file: sbom.spdx.json
-    # Configure protected OIDC registry login, push by digest, Cosign signing,
-    # provenance attestation, and admission signature verification for your registry.
-    # This sample intentionally does not contain credentials or deploy to production.
+      - uses: actions/checkout@v4
+
+      - name: Scan repository with Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: CRITICAL,HIGH
+          exit-code: 1
+
+  build-scan:
+    name: Build and scan ${{ matrix.service }}
+    needs: filesystem-scan
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - account-api
+          - payment-api
+          - risk-engine
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            -f services/${{ matrix.service }}/Dockerfile \
+            -t local/finserv-${{ matrix.service }}:${{ github.sha }} \
+            services/${{ matrix.service }}
+
+      - name: Scan Docker image with Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: local/finserv-${{ matrix.service }}:${{ github.sha }}
+          severity: CRITICAL,HIGH
+          exit-code: 1
+
+      - name: Generate SBOM
+        uses: anchore/sbom-action@v0
+        with:
+          upload-artifact: false
+          upload-release-assets: false
+          path: services/${{ matrix.service }}
+          artifact-name: sbom-${{ matrix.service }}.spdx.json
+          output-file: sbom-${{ matrix.service }}.spdx.json
+
+      - name: Generate Docker image SBOM
+        uses: anchore/sbom-action@v0
+        with:
+          upload-artifact: false
+          upload-release-assets: false
+          image: local/finserv-${{ matrix.service }}:${{ github.sha }}
+          artifact-name: image-sbom-${{ matrix.service }}.spdx.json
+          output-file: image-sbom-${{ matrix.service }}.spdx.json
+
+      - name: Upload SBOM artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-${{ matrix.service }}
+          path: |
+            sbom-${{ matrix.service }}.spdx.json
+            image-sbom-${{ matrix.service }}.spdx.json
+          if-no-files-found: error
