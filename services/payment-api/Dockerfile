@@ -1,5 +1,7 @@
 FROM python:3.12.16-alpine3.25
 
+RUN apk upgrade --no-cache
+
 WORKDIR /app
 
 RUN adduser -D -h /home/appuser appuser
