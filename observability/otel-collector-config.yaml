@@ -1,22 +1,29 @@
 receivers:
   otlp:
     protocols:
-      grpc: {}
-      http: {}
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
 processors:
   memory_limiter:
     check_interval: 5s
     limit_percentage: 75
+    spike_limit_percentage: 15
   batch: {}
   attributes/redact:
     actions:
-    - {key: enduser.id, action: delete}
-    - {key: payment.card.number, action: delete}
-    - {key: http.request.header.authorization, action: delete}
+      - {key: enduser.id, action: delete}
+      - {key: payment.card.number, action: delete}
+      - {key: http.request.header.authorization, action: delete}
+
 exporters:
   otlp:
-    endpoint: tempo.platform.svc:4317
-    tls: {insecure: false}
+    endpoint: tempo.monitoring.svc.cluster.local:4317
+    tls:
+      insecure: true
+
 service:
   pipelines:
     traces:

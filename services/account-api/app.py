@@ -1,4 +1,7 @@
-from flask import Flask, jsonify
+from flask import Flask, jsonify, Response, request
+import time
+
+from prometheus_client import Counter, Histogram, generate_latest, CONTENT_TYPE_LATEST
 
 app = Flask(__name__)
 
@@ -16,6 +19,56 @@ accounts = [
         "status": "ACTIVE"
     }
 ]
+
+HTTP_REQUESTS = Counter(
+    "http_requests_total",
+    "Total HTTP requests",
+    ["service", "method", "endpoint", "status"]
+)
+
+HTTP_REQUEST_DURATION = Histogram(
+    "http_request_duration_seconds",
+    "HTTP request duration in seconds",
+    ["service", "method", "endpoint"]
+)
+
+
+@app.before_request
+def start_request_timer():
+    request.start_time = time.perf_counter()
+
+
+@app.after_request
+def record_request_metrics(response):
+    if request.path != "/metrics":
+        elapsed = time.perf_counter() - getattr(
+            request, "start_time", time.perf_counter()
+        )
+
+        endpoint = request.url_rule.rule if request.url_rule else "unmatched"
+
+        HTTP_REQUESTS.labels(
+            service="account-api",
+            method=request.method,
+            endpoint=endpoint,
+            status=str(response.status_code)
+        ).inc()
+
+        HTTP_REQUEST_DURATION.labels(
+            service="account-api",
+            method=request.method,
+            endpoint=endpoint
+        ).observe(elapsed)
+
+    return response
+
+
+@app.route("/metrics", methods=["GET"])
+def metrics():
+    return Response(
+        generate_latest(),
+        mimetype=CONTENT_TYPE_LATEST
+    )
 
 
 @app.route("/health", methods=["GET"])

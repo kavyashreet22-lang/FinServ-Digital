@@ -1,4 +1,4 @@
-﻿apiVersion: apps/v1
+apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: risk-engine
@@ -14,6 +14,10 @@ spec:
     metadata:
       labels:
         app: risk-engine
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/metrics"
+        prometheus.io/port: "8080"
     spec:
       automountServiceAccountToken: false
       securityContext:
@@ -23,7 +27,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: risk-engine
-          image: finserv-risk-engine:v1
+          image: finserv-risk-engine:v2
           imagePullPolicy: IfNotPresent
           env:
             - name: TMPDIR

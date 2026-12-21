@@ -14,6 +14,10 @@ spec:
     metadata:
       labels:
         app: account-api
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/metrics"
+        prometheus.io/port: "8080"
     spec:
       automountServiceAccountToken: false
       securityContext:
@@ -23,7 +27,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: account-api
-          image: finserv-account-api:v1
+          image: finserv-account-api:v2
           imagePullPolicy: IfNotPresent
           env:
             - name: TMPDIR

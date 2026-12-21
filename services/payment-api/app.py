@@ -1,8 +1,11 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, Response
 from datetime import datetime, timezone
 import uuid
 import os
 import requests
+import time
+
+from prometheus_client import Counter, Histogram, generate_latest, CONTENT_TYPE_LATEST
 
 app = Flask(__name__)
 
@@ -12,6 +15,56 @@ RISK_ENGINE_URL = os.getenv(
     "RISK_ENGINE_URL",
     "http://risk-engine.risk.svc.cluster.local"
 )
+
+HTTP_REQUESTS = Counter(
+    "http_requests_total",
+    "Total HTTP requests",
+    ["service", "method", "endpoint", "status"]
+)
+
+HTTP_REQUEST_DURATION = Histogram(
+    "http_request_duration_seconds",
+    "HTTP request duration in seconds",
+    ["service", "method", "endpoint"]
+)
+
+
+@app.before_request
+def start_request_timer():
+    request.start_time = time.perf_counter()
+
+
+@app.after_request
+def record_request_metrics(response):
+    if request.path != "/metrics":
+        elapsed = time.perf_counter() - getattr(
+            request, "start_time", time.perf_counter()
+        )
+
+        endpoint = request.url_rule.rule if request.url_rule else "unmatched"
+
+        HTTP_REQUESTS.labels(
+            service="payment-api",
+            method=request.method,
+            endpoint=endpoint,
+            status=str(response.status_code)
+        ).inc()
+
+        HTTP_REQUEST_DURATION.labels(
+            service="payment-api",
+            method=request.method,
+            endpoint=endpoint
+        ).observe(elapsed)
+
+    return response
+
+
+@app.route("/metrics", methods=["GET"])
+def metrics():
+    return Response(
+        generate_latest(),
+        mimetype=CONTENT_TYPE_LATEST
+    )
 
 
 @app.route("/health", methods=["GET"])
