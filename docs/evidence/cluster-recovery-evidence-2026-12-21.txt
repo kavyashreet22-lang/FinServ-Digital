@@ -1,0 +1,14 @@
+﻿NAMESPACE     NAME                                           READY   STATUS    RESTARTS          AGE
+accounts      account-api-65c7c7b794-zjd4t                   1/1     Running   3 (26m ago)       12d
+kube-system   calico-kube-controllers-db57f7644-jt9wt        1/1     Running   241 (4h45m ago)   13d
+kube-system   calico-node-p44fd                              1/1     Running   9 (26m ago)       13d
+kube-system   coredns-559f6c778d-bprb7                       1/1     Running   4 (26m ago)       13d
+kube-system   etcd-minikube                                  1/1     Running   3 (26m ago)       13d
+kube-system   kube-apiserver-minikube                        1/1     Running   15 (26m ago)      13d
+kube-system   kube-controller-manager-minikube               1/1     Running   5 (24m ago)       13d
+kube-system   kube-proxy-4x7nc                               1/1     Running   0                 10m
+kube-system   kube-scheduler-minikube                        1/1     Running   3 (26m ago)       13d
+kube-system   storage-provisioner                            1/1     Running   215 (13m ago)     13d
+kyverno       kyverno-admission-controller-b5f755d76-l58hq   1/1     Running   212 (4h42m ago)   10d
+payments      payment-api-7d65d5c8b7-rzt7t                   1/1     Running   3 (26m ago)       12d
+risk          risk-engine-78cb9b456d-z2pf9                   1/1     Running   3 (26m ago)       12d
