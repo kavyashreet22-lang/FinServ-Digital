@@ -1,0 +1,33 @@
+﻿apiVersion: v1
+data:
+  finserv-payments.json: "{\n  \"id\": null,\n  \"uid\": \"finserv-payments\",\n  \"title\":
+    \"FinServ Digital - Payment Monitoring\",\n  \"tags\": [\"finserv\", \"payments\",
+    \"security\"],\n  \"timezone\": \"browser\",\n  \"schemaVersion\": 39,\n  \"version\":
+    1,\n  \"refresh\": \"15s\",\n  \"panels\": [\n    {\n      \"id\": 1,\n      \"title\":
+    \"Payment API Request Rate\",\n      \"type\": \"timeseries\",\n      \"datasource\":
+    {\"type\": \"prometheus\", \"uid\": \"prometheus\"},\n      \"targets\": [\n        {\n
+    \         \"expr\": \"sum(rate(http_requests_total{service=\\\"payment-api\\\"}[5m]))\",\n
+    \         \"legendFormat\": \"Requests/sec\",\n          \"refId\": \"A\"\n        }\n
+    \     ],\n      \"gridPos\": {\"h\": 8, \"w\": 12, \"x\": 0, \"y\": 0}\n    },\n
+    \   {\n      \"id\": 2,\n      \"title\": \"Payment API 5xx Error Rate\",\n      \"type\":
+    \"timeseries\",\n      \"datasource\": {\"type\": \"prometheus\", \"uid\": \"prometheus\"},\n
+    \     \"targets\": [\n        {\n          \"expr\": \"sum(rate(http_requests_total{service=\\\"payment-api\\\",status=~\\\"5..\\\"}[5m]))
+    / clamp_min(sum(rate(http_requests_total{service=\\\"payment-api\\\"}[5m])), 0.000001)
+    * 100\",\n          \"legendFormat\": \"5xx errors (%)\",\n          \"refId\":
+    \"A\"\n        }\n      ],\n      \"gridPos\": {\"h\": 8, \"w\": 12, \"x\": 12,
+    \"y\": 0}\n    },\n    {\n      \"id\": 3,\n      \"title\": \"Payment API p95
+    Latency\",\n      \"type\": \"timeseries\",\n      \"datasource\": {\"type\":
+    \"prometheus\", \"uid\": \"prometheus\"},\n      \"targets\": [\n        {\n          \"expr\":
+    \"histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{service=\\\"payment-api\\\"}[5m])))\",\n
+    \         \"legendFormat\": \"p95 latency (seconds)\",\n          \"refId\": \"A\"\n
+    \       }\n      ],\n      \"gridPos\": {\"h\": 8, \"w\": 12, \"x\": 0, \"y\":
+    8}\n    },\n    {\n      \"id\": 4,\n      \"title\": \"Total Payment API Requests\",\n
+    \     \"type\": \"stat\",\n      \"datasource\": {\"type\": \"prometheus\", \"uid\":
+    \"prometheus\"},\n      \"targets\": [\n        {\n          \"expr\": \"sum(http_requests_total{service=\\\"payment-api\\\"})\",\n
+    \         \"legendFormat\": \"Total requests\",\n          \"refId\": \"A\"\n
+    \       }\n      ],\n      \"gridPos\": {\"h\": 8, \"w\": 12, \"x\": 12, \"y\":
+    8}\n    }\n  ]\n}\r\n"
+kind: ConfigMap
+metadata:
+  name: grafana-payment-dashboard
+  namespace: monitoring

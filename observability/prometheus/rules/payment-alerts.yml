@@ -1,0 +1,95 @@
+groups:
+  - name: finserv-service-alerts
+    rules:
+      - alert: PaymentHighErrorRate
+        expr: |
+          (
+            sum(rate(http_requests_total{service="payment-api",status=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(http_requests_total{service="payment-api"}[5m])), 0.000001)
+          ) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+          service: payment-api
+        annotations:
+          summary: High payment API error rate
+          description: Payment API 5xx error rate has exceeded 5% for five minutes.
+
+      - alert: PaymentHighLatency
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (
+              rate(http_request_duration_seconds_bucket{service="payment-api"}[5m])
+            )
+          ) > 1
+        for: 5m
+        labels:
+          severity: warning
+          service: payment-api
+        annotations:
+          summary: High payment API response latency
+          description: Payment API p95 response latency has exceeded one second for five minutes.
+
+      - alert: AccountHighErrorRate
+        expr: |
+          (
+            sum(rate(http_requests_total{service="account-api",status=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(http_requests_total{service="account-api"}[5m])), 0.000001)
+          ) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+          service: account-api
+        annotations:
+          summary: High account API error rate
+          description: Account API 5xx error rate has exceeded 5% for five minutes.
+
+      - alert: AccountHighLatency
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (
+              rate(http_request_duration_seconds_bucket{service="account-api"}[5m])
+            )
+          ) > 1
+        for: 5m
+        labels:
+          severity: warning
+          service: account-api
+        annotations:
+          summary: High account API response latency
+          description: Account API p95 response latency has exceeded one second for five minutes.
+
+      - alert: RiskEngineHighErrorRate
+        expr: |
+          (
+            sum(rate(http_requests_total{service="risk-engine",status=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(http_requests_total{service="risk-engine"}[5m])), 0.000001)
+          ) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+          service: risk-engine
+        annotations:
+          summary: High risk engine error rate
+          description: Risk Engine 5xx error rate has exceeded 5% for five minutes.
+
+      - alert: RiskEngineHighLatency
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (
+              rate(http_request_duration_seconds_bucket{service="risk-engine"}[5m])
+            )
+          ) > 1
+        for: 5m
+        labels:
+          severity: warning
+          service: risk-engine
+        annotations:
+          summary: High risk engine response latency
+          description: Risk Engine p95 response latency has exceeded one second for five minutes.

@@ -33,3 +33,10 @@ spec:
         - protocol: TCP
           port: 53
 
+
+    - to:
+        - ipBlock:
+            cidr: 192.168.49.3/32
+      ports:
+        - protocol: TCP
+          port: 8200

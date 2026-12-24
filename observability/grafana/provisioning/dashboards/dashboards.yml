@@ -6,6 +6,6 @@ providers:
     folder: FinServ Digital
     type: file
     disableDeletion: true
-    editable: true
+    editable: false
     options:
       path: /etc/grafana/dashboards
